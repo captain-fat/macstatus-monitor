@@ -35,7 +35,7 @@
 
 ### 下载
 
-到 [Releases](../../releases) 下载 `MacStatusMonitor-1.0.1.zip`，解压后把
+到 [Releases](../../releases) 下载 `MacStatusMonitor-1.0.4.zip`，解压后把
 `MacStatus Monitor.app` 拖进 `/Applications`。
 
 > 当前发布包是 ad-hoc 签名（没有 Developer ID），从网络下载后 Gatekeeper 会拦截：

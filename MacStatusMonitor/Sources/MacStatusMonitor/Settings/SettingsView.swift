@@ -62,14 +62,21 @@ struct SettingsView: View {
                 Toggle("显示进度条", isOn: $showsBar)
                     .toggleStyle(.checkbox)
                 labeledRow("进度条长度") {
-                    Picker("", selection: $barWidth) {
-                        Text("短（20 pt）").tag(20.0)
-                        Text("标准（30 pt）").tag(30.0)
-                        Text("长（40 pt）").tag(40.0)
+                    // 不用 Picker：短条被拉长的问题就出在 pull-style 弹出菜单上。
+                    // 换成分段控件 + 实时预览，选中项和实际绘制宽度一一对应。
+                    HStack(spacing: 6) {
+                        Picker("", selection: $barWidth) {
+                            Text("20").tag(20.0)
+                            Text("30").tag(30.0)
+                            Text("40").tag(40.0)
+                        }
+                        .pickerStyle(.segmented)
+                        .labelsHidden()
+                        .frame(width: 108)
+                        .disabled(!showsBar)
+
+                        BarLengthPreview(width: $barWidth, enabled: showsBar)
                     }
-                    .labelsHidden()
-                    .frame(width: 150)
-                    .disabled(!showsBar)
                 }
                 separator
                 labeledRow("刷新间隔") {
@@ -199,5 +206,25 @@ struct SettingsView: View {
 
     private func formatted(_ interval: Double) -> String {
         interval == floor(interval) ? String(Int(interval)) : String(format: "%.1f", interval)
+    }
+}
+
+/// 条长实时预览：按选中的像素长度画一条示意进度条，便于目视判断 20/30/40 的差别
+private struct BarLengthPreview: View {
+    @Binding var width: Double
+    var enabled: Bool
+
+    var body: some View {
+        ZStack(alignment: .leading) {
+            Capsule()
+                .fill(Color(nsColor: .quaternaryLabelColor))
+                .frame(width: CGFloat(width), height: 6)
+            Capsule()
+                .fill(Color.accentColor)
+                .frame(width: CGFloat(width) * 0.6, height: 6)
+        }
+        .frame(width: 40, alignment: .leading)
+        .opacity(enabled ? 1 : 0.35)
+        .help("进度条在菜单栏中的实际长度：\(Int(width)) pt")
     }
 }
